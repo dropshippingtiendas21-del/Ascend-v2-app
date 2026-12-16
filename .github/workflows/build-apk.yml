@@ -1,0 +1,32 @@
+name: Compilar APK ASCEND
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar proyecto
+        run: |
+          mkdir build_src
+          if [ -f ASCEND-Android.zip ]; then
+            unzip -q ASCEND-Android.zip -d build_src
+          else
+            cp -r app settings.gradle build.gradle build_src/
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compilar
+        run: gradle -p build_src assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ASCEND-APK
+          path: build_src/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
